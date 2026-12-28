@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FliNotes — 轻量级个人文档与效率笔记工具</title>
+  <meta name="description" content="FliNotes 是一款面向个人创作者与办公人士的轻量级文档整理与 Markdown 排版工具，支持模板管理、资料归档与多格式导出。" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f7f8fa;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 18px; letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 16px;
+    }
+    .nav-links { display: flex; gap: 24px; font-size: 14px; color: var(--text-muted); }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Hero */
+    .hero { padding: 72px 0 56px; text-align: center; }
+    .badge {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 13px; font-weight: 600; margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 44px); line-height: 1.2;
+      font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px;
+    }
+    .hero p {
+      max-width: 600px; margin: 0 auto 28px;
+      color: var(--text-muted); font-size: 16px;
+    }
+    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 22px; border-radius: 9px; font-size: 15px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--bg-soft); }
+
+    /* Interactive Demo */
+    .demo-section { padding: 12px 0 64px; }
+    .demo-card {
+      border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; background: #fff;
+      box-shadow: 0 10px 30px rgba(17,24,39,0.05);
+    }
+    .demo-bar {
+      padding: 12px 16px; background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; color: var(--text-muted);
+    }
+    .demo-bar strong { color: var(--text); }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; min-height: 260px; }
+    .demo-input {
+      width: 100%; height: 100%; min-height: 260px; padding: 18px;
+      border: none; border-right: 1px solid var(--border); outline: none; resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px; line-height: 1.7; background: #fcfcfd; color: var(--text);
+    }
+    .demo-preview { padding: 18px 22px; font-size: 14px; line-height: 1.8; overflow-wrap: anywhere; }
+    .demo-preview h2 { font-size: 20px; margin-bottom: 10px; }
+    .demo-preview h3 { font-size: 16px; margin: 12px 0 6px; }
+    .demo-preview ul { padding-left: 20px; margin: 8px 0; }
+    .demo-preview code {
+      background: var(--bg-soft); padding: 2px 6px; border-radius: 4px; font-size: 13px;
+    }
+    .demo-preview blockquote {
+      border-left: 3px solid var(--primary); padding-left: 12px;
+      color: var(--text-muted); margin: 10px 0;
+    }
+
+    /* Sections */
+    section.block { padding: 64px 0; }
+    section.soft { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .section-title { text-align: center; margin-bottom: 40px; }
+    .section-title h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .section-title p { color: var(--text-muted); font-size: 15px; }
+
+    /* Features */
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+    .feature-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px;
+    }
+    .feature-icon {
+      width: 38px; height: 38px; border-radius: 9px;
+      background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center; font-weight: 700; margin-bottom: 14px;
+    }
+    .feature-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .feature-card p { font-size: 14px; color: var(--text-muted); }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 720px; margin: 0 auto; }
+    .price-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px; display: flex; flex-direction: column;
+    }
+    .price-card.featured { border-color: var(--primary); box-shadow: 0 8px 24px rgba(37,99,235,0.08); }
+    .price-name { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .price-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; }
+    .price-amount { font-size: 34px; font-weight: 800; margin-bottom: 18px; }
+    .price-amount span { font-size: 14px; font-weight: 500; color: var(--text-muted); }
+    .price-list { list-style: none; margin-bottom: 24px; flex: 1; }
+    .price-list li { font-size: 14px; padding: 6px 0; color: #374151; }
+    .price-list li::before { content: "✓ "; color: var(--primary); font-weight: 700; }
+
+    /* FAQ */
+    .faq-list { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
+    .faq-item {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px;
+    }
+    .faq-item h3 { font-size: 15px; margin-bottom: 6px; }
+    .faq-item p { font-size: 14px; color: var(--text-muted); }
+
+    /* Footer */
+    footer { padding: 36px 0; text-align: center; font-size: 13px; color: var(--text-muted); }
+
+    @media (max-width: 720px) {
+      .demo-grid { grid-template-columns: 1fr; }
+      .demo-input { border-right: none; border-bottom: 1px solid var(--border); min-height: 180px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-icon">F</div>
+        <span>FliNotes 效率文档</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#demo">在线体验</a>
+        <a href="#features">功能特性</a>
+        <a href="#pricing">方案说明</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div class="badge">轻量 · 本地优先 · 专注写作</div>
+      <h1>把零散想法整理成清晰文档</h1>
+      <p>FliNotes 是面向个人创作者与日常办公的文档整理工具，支持 Markdown 实时排版、常用文档模板归类与多格式一键导出。</p>
+      <div class="hero-actions">
+        <a href="#demo" class="btn btn-primary">立即在线试写</a>
+        <a href="#pricing" class="btn btn-outline">查看版本方案</a>
+      </div>
+    </section>
+
+    <section id="demo" class="demo-section container">
+      <div class="demo-card">
+        <div class="demo-bar">
+          <strong>Markdown 排版实时预览</strong>
+          <span>直接修改左侧内容即可体验</span>
+        </div>
+        <div class="demo-grid">
+          <textarea id="mdInput" class="demo-input" spellcheck="false">## 周工作复盘模板
+
+### 本周完成
+- 完成季度项目需求文档整理与归档
+- 输出 3 份内部流程 SOP 规范
+- 优化常用表格与会议纪要模板
+
+> 保持文档结构清晰，能省下一半沟通成本。
+
+### 下周计划
+- 整理月度数据复盘报告 `v1.2`
+- 同步更新个人知识库索引</textarea>
+          <div id="mdPreview" class="demo-preview"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="block soft">
+      <div class="container">
+        <div class="section-title">
+          <h2>核心功能</h2>
+          <p>去掉多余干扰，只保留日常写作与整理真正高频的能力</p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">M</div>
+            <h3>纯文本 Markdown 排版</h3>
+            <p>所写即所得的实时分栏预览，支持标题层级、清单、引用与代码块，专注内容本身。</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">T</div>
+            <h3>常用效率模板库</h3>
+            <p>内置会议纪要、周报复盘、读书笔记与项目清单模板，新建文档即开即用。</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">L</div>
+            <h3>多维标签与目录归档</h3>
+            <p>支持按项目、时间与自定义标签快速检索历史笔记，资料再多也能秒级定位。</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">E</div>
+            <h3>多格式干净导出</h3>
+            <p>支持一键导出为标准 Markdown、HTML 网页或打印版 PDF，方便分享与归档。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="block container">
+      <div class="section-title">
+        <h2>版本方案</h2>
+        <p>个人日常记录永久免费，按需开通扩展同步与模板权益</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="price-name">免费基础版</div>
+          <div class="price-desc">适合日常轻度记录与 Markdown 试写</div>
+          <div class="price-amount">¥0 <span>/ 永久</span></div>
+          <ul class="price-list">
+            <li>本地无限量 Markdown 编辑</li>
+            <li>5 套基础效率文档模板</li>
+            <li>标准文本与 HTML 导出</li>
+          </ul>
+          <a href="#demo" class="btn btn-outline">直接使用</a>
+        </div>
+        <div class="price-card featured">
+          <div class="price-name">个人标准版</div>
+          <div class="price-desc">适合高频创作者与多设备文档管理</div>
+          <div class="price-amount">¥119 <span>/ 30天</span></div>
+          <ul class="price-list">
+            <li>包含免费版全部本地能力</li>
+            <li>全套 50+ 办公与写作模板库</li>
+            <li>多端加密云同步与历史版本回溯</li>
+            <li>高清 PDF 排版导出与自定义样式</li>
+          </ul>
+          <a href="#faq" class="btn btn-primary">了解开通与服务说明</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="block soft">
+      <div class="container">
+        <div class="section-title">
+          <h2>常见问题</h2>
+          <p>使用与服务相关说明</p>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>文档数据保存在哪里？</h3>
+            <p>免费版内容仅保存在您的本地浏览器与设备中；开通个人标准版后可按需开启端到端加密同步，随时可导出全部纯文本文件。</p>
+          </div>
+          <div class="faq-item">
+            <h3>开通个人标准版后如何生效？</h3>
+            <p>支付完成后系统自动按 30 天周期开通对应权益，到期不自动扣费，您可根据实际使用需要自由决定是否续期。</p>
+          </div>
+          <div class="faq-item">
+            <h3>遇到使用问题如何联系支持？</h3>
+            <p>工作日 10:00–20:00 提供邮件与在线工单支持，通常在 24 小时内回复处理。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      © 2026 FliNotes 独立效率工具 · 纯文本文档与个人笔记管理软件
+    </div>
+  </footer>
+
+  <script>
+    const input = document.getElementById('mdInput');
+    const preview = document.getElementById('mdPreview');
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderMarkdown(md) {
+      const lines = escapeHtml(md).split('\n');
+      let html = '';
+      let inList = false;
+
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (line.startsWith('- ')) {
+          if (!inList) { html += '<ul>'; inList = true; }
+          html += '<li>' + line.slice(2).replace(/`([^`]+)`/g, '<code>$1</code>') + '</li>';
+          continue;
+        }
+        if (inList) { html += '</ul>'; inList = false; }
+
+        if (!line) continue;
+        if (line.startsWith('### ')) {
+          html += '<h3>' + line.slice(4) + '</h3>';
+        } else if (line.startsWith('## ')) {
+          html += '<h2>' + line.slice(3) + '</h2>';
+        } else if (line.startsWith('&gt; ')) {
+          html += '<blockquote>' + line.slice(5) + '</blockquote>';
+        } else {
+          html += '<p>' + line.replace(/`([^`]+)`/g, '<code>$1</code>') + '</p>';
+        }
+      }
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    function update() { preview.innerHTML = renderMarkdown(input.value); }
+    input.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
